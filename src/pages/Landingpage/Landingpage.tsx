@@ -27,21 +27,29 @@ function Landingpage() {
   const closeNav = () => setNavExpanded(false);
 
   useEffect(() => {
-    const sections = document.querySelectorAll(".fade-section");
+    // Cards use ".fade-up" and sections use ".fade-section" - both start at
+    // opacity:0 and need ".show", so both must be observed.
+    const sections = document.querySelectorAll(".fade-section, .fade-up");
+
+    // Reveal everything if the browser has no IntersectionObserver.
+    if (!("IntersectionObserver" in window)) {
+      sections.forEach((section) => section.classList.add("show"));
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("show");
-          } else {
-            entry.target.classList.remove("show");
+            // Reveal once and stop observing; never hide content again.
+            observer.unobserve(entry.target);
           }
         });
       },
       {
-        threshold: 0.3,
-        rootMargin: "0px 0px -120px 0px",
+        threshold: 0,
+        rootMargin: "0px 0px -60px 0px",
       },
     );
 
