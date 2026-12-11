@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { isAxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
 export interface AtRiskStudent {
   student_id_no: string;
@@ -26,18 +27,13 @@ export const useAtRiskStudents = (): UseAtRiskStudentsReturn => {
   useEffect(() => {
     const fetchAtRisk = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const { data: responseData } = await axios.get<AtRiskStudent[]>(
-          `${import.meta.env.VITE_API_URL}/attendance/at-risk`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
+        const { data: responseData } =
+          await api.get<AtRiskStudent[]>("/attendance/at-risk");
         setData(responseData);
       } catch (err: unknown) {
         let message = "Something went wrong. Please try again.";
 
-        if (axios.isAxiosError(err)) {
+        if (isAxiosError(err)) {
           message = err.response?.data?.detail ?? message;
         } else if (err instanceof Error) {
           message = err.message;

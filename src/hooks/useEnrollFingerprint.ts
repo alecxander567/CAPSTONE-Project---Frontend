@@ -1,6 +1,7 @@
 // hooks/useEnrollFingerprint.ts
 import { useState } from "react";
-import axios from "axios";
+import { isAxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
 export type FingerprintStatus =
   | "not_enrolled"
@@ -23,9 +24,6 @@ interface OnlineDevice {
   is_online: boolean;
 }
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL}`;
-
 export const useEnrollFingerprint = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,10 +35,10 @@ export const useEnrollFingerprint = () => {
 
   const fetchOnlineDevices = async (): Promise<OnlineDevice[]> => {
     try {
-      const { data } = await axios.get<{
+      const { data } = await api.get<{
         online_devices: OnlineDevice[];
         total: number;
-      }>(`${API_BASE_URL}/fingerprints/online-devices`, { timeout: 5000 });
+      }>(`/fingerprints/online-devices`, { timeout: 5000 });
       setOnlineDevices(data.online_devices || []);
       return data.online_devices || [];
     } catch (err) {
@@ -52,10 +50,10 @@ export const useEnrollFingerprint = () => {
 
   const fetchSystemTargetDevice = async (): Promise<string | null> => {
     try {
-      const { data } = await axios.get<{
+      const { data } = await api.get<{
         target_device: string | null;
         is_set: boolean;
-      }>(`${API_BASE_URL}/fingerprints/target-device`, { timeout: 5000 });
+      }>(`/fingerprints/target-device`, { timeout: 5000 });
       setSystemTargetDevice(data.target_device);
       return data.target_device;
     } catch (err) {
@@ -67,8 +65,8 @@ export const useEnrollFingerprint = () => {
 
   const setTargetDevice = async (deviceId: string): Promise<void> => {
     try {
-      await axios.post(
-        `${API_BASE_URL}/fingerprints/set-target-device`,
+      await api.post(
+        `/fingerprints/set-target-device`,
         { device_id: deviceId },
         { timeout: 5000 },
       );
@@ -81,8 +79,8 @@ export const useEnrollFingerprint = () => {
 
   const clearTargetDevice = async (): Promise<void> => {
     try {
-      await axios.post(
-        `${API_BASE_URL}/fingerprints/clear-target-device`,
+      await api.post(
+        `/fingerprints/clear-target-device`,
         {},
         { timeout: 5000 },
       );
@@ -111,8 +109,8 @@ export const useEnrollFingerprint = () => {
         payload.target_device = targetDevice;
       }
 
-      const { data } = await axios.post<EnrollResponse>(
-        `${API_BASE_URL}/fingerprints/start-enrollment`,
+      const { data } = await api.post<EnrollResponse>(
+        `/fingerprints/start-enrollment`,
         payload,
         {
           headers: {
@@ -127,7 +125,7 @@ export const useEnrollFingerprint = () => {
     } catch (err: unknown) {
       let message = "Failed to start fingerprint enrollment";
 
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         console.error("Axios Error Details:", {
           message: err.message,
           code: err.code,

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { API_BASE_URL } from "../api/config";
 
 export interface DeviceInfo {
   device_id: string;
@@ -14,14 +15,13 @@ export const useDeviceStatus = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchStatus = async () => {
+  const fetchStatus = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/device/status-all`,
-        { cache: "no-store" },
-      );
+      const res = await fetch(`${API_BASE_URL}/device/status-all`, {
+        cache: "no-store",
+      });
       if (!res.ok) {
         throw new Error(`HTTP error! status: ${res.status}`);
       }
@@ -39,15 +39,25 @@ export const useDeviceStatus = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchStatus();
 
-    const interval = setInterval(fetchStatus, 5000);
+    // Don't poll while the tab is hidden.
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") fetchStatus();
+    }, 5000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") fetchStatus();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [fetchStatus]);
 
   return { connected, devices, loading, error, refetch: fetchStatus };
 };

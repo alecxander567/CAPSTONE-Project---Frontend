@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { API_BASE_URL } from "../api/config";
 
 export interface StudentAttendance {
   student_id_no: string;
@@ -21,7 +22,7 @@ export function useAllStudentsAttendance() {
     const fetch_ = async () => {
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/attendance/all-students-attendance`,
+          `${API_BASE_URL}/attendance/all-students-attendance`,
         );
         if (!res.ok) throw new Error("Failed to fetch");
         const json = await res.json();

@@ -1,7 +1,7 @@
 // hooks/Login.ts
 import { useState } from "react";
-import axios from "axios";
-import api from "../api/axiosConfig"; 
+import { isAxiosError } from "axios";
+import api from "../api/axiosConfig";
 
 interface LoginPayload {
   student_id_no: string;
@@ -36,7 +36,7 @@ export const useLogin = () => {
     } catch (err: unknown) {
       let message = "Something went wrong. Please try again.";
 
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         message = err.response?.data?.detail ?? message;
       } else if (err instanceof Error) {
         message = err.message;

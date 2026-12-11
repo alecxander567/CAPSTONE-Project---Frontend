@@ -6,7 +6,7 @@ import { usePrograms, useDeleteProgram } from "../../hooks/useProgram";
 import type { ProgramData } from "../../hooks/useProgram";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { isAxiosError } from "axios";
 import SuccessAlert from "../../components/SuccessAlert/SuccessAlert";
 import ErrorAlert from "../../components/SuccessAlert/ErrorAlert";
 
@@ -75,7 +75,7 @@ const Programs = () => {
       setShowSuccess(true);
     } catch (err) {
       const message =
-        axios.isAxiosError(err) && err.response?.data?.detail ?
+        isAxiosError(err) && err.response?.data?.detail ?
           String(err.response.data.detail)
         : "Failed to delete program.";
       setAlertMessage(message);

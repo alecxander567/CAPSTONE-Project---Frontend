@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import "./AddEventsModal.css";
 import { useEventTitles } from "../../hooks/useEventTitles";
 import { useLocations } from "../../hooks/useLocations";
+import { API_BASE_URL } from "../../api/config";
 
 // ─────────────────────────────────────────────────────────────
 // Inline SearchableSelect
@@ -352,7 +353,7 @@ const AddEventModal: React.FC<AddEventModalProps> = ({
     : minDate;
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/programs/`)
+    fetch(`${API_BASE_URL}/programs/`)
       .then((res) => res.json())
       .then((data: Program[]) => setPrograms(data))
       .catch(console.error);

@@ -1,9 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import axios from "axios";
+import { api } from "../../api/axiosConfig";
 import "./EnrollmentModal.css";
-
-const API_BASE_URL = `${import.meta.env.VITE_API_URL}`;
-const DEFAULT_DEVICE_ID = "esp32-default";
 
 type FingerprintStatus = "not_enrolled" | "pending" | "enrolled" | "failed";
 
@@ -23,7 +20,9 @@ type EnrollmentStepUI = {
   status: "waiting" | "active" | "completed" | "failed";
 };
 
-const TOTAL_TIMEOUT_SECONDS = 35;
+// Must exceed the firmware's worst case: 20 s clear + 30 s capture + 10 s
+// remove + 30 s capture + matching/storing, with margin.
+const TOTAL_TIMEOUT_SECONDS = 120;
 
 const RING_RADIUS = 34;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -203,6 +202,13 @@ const EnrollmentModal = ({
     }, 1000);
 
     timeoutRef.current = window.setTimeout(() => {
+      // The device may still be mid-enrollment: tell the backend to reset it
+      // instead of leaving a stuck pending user behind.
+      api
+        .post(`/fingerprints/reset-enrollment/${userId}`)
+        .catch((err) =>
+          console.warn("Failed to reset enrollment on timeout:", err),
+        );
       updateStatus(userId, "failed");
       onClose?.();
       clearTimers();
@@ -211,8 +217,8 @@ const EnrollmentModal = ({
     // OPTIMIZED: Faster polling (300ms instead of 500ms)
     pollRef.current = window.setInterval(async () => {
       try {
-        const response = await axios.get(
-          `${API_BASE_URL}/fingerprints/get-status?finger_id=${fingerId}&device_id=${DEFAULT_DEVICE_ID}`,
+        const response = await api.get(
+          `/fingerprints/get-status?finger_id=${fingerId}`,
         );
 
         const { status, step } = response.data;
@@ -262,7 +268,11 @@ const EnrollmentModal = ({
 
   return (
     <div className="enrollment-modal-overlay">
-      <div className="enrollment-modal-content">
+      <div
+        className="enrollment-modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Fingerprint enrollment">
         <div className="enrollment-header">
           <div className="enrollment-header-top">
             <div className="enrollment-header-titles">

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import axios from "axios";
+import { isAxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
 export interface RegisterPayload {
   student_id_no?: string;
@@ -29,20 +30,16 @@ export const useRegister = () => {
     setError(null);
 
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_API_URL}/auth/register`,
-        payload,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+      const response = await api.post("/auth/register", payload, {
+        withCredentials: true,
+        headers: { "Content-Type": "application/json" },
+      });
 
       return response.data;
     } catch (err: unknown) {
       let message = "Something went wrong. Please try again.";
 
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         const detail = err.response?.data?.detail;
 
         if (Array.isArray(detail)) {

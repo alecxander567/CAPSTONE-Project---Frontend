@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { api } from "../../api/axiosConfig";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import { usePrograms } from "../../hooks/useProgram";
 import { useEvents } from "../../hooks/useEvents";
@@ -103,10 +103,8 @@ function AttendanceHistory() {
     const id = window.setTimeout(() => {
       if (cancelled) return;
       setLoadingAttendance(true);
-      axios
-        .get<AttendanceRecord[]>(
-          `${import.meta.env.VITE_API_URL}/attendance/by-event/${selectedEventId}`,
-        )
+      api
+        .get<AttendanceRecord[]>(`/attendance/by-event/${selectedEventId}`)
         .then((res) => {
           if (!cancelled) setAttendanceRecords(res.data);
         })

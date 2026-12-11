@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import axios from "axios";
+import { api } from "../../api/axiosConfig";
 import StudentSidebar from "../../components/StudentSidebar/StudentSidebar";
 import { useEvents } from "../../hooks/useEvents";
 import type { AppEvent } from "../../hooks/useEvents";
@@ -39,19 +39,17 @@ function StudentAttendanceHistory() {
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
 
   const fetchAllAttendance = useCallback(
-    async (evts: AppEvent[], studentId: string, token: string) => {
+    async (evts: AppEvent[], studentId: string) => {
       const results: MyAttendance[] = [];
       for (const event of evts) {
         try {
-          const res = await axios.get<
+          const res = await api.get<
             {
               student_id_no: string;
               status: string;
               attendance_time: string | null;
             }[]
-          >(`${import.meta.env.VITE_API_URL}/attendance/by-event/${event.id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+          >(`/attendance/by-event/${event.id}`);
           const mine = res.data.find((r) => r.student_id_no === studentId);
           results.push({
             event_id: event.id,
@@ -77,7 +75,7 @@ function StudentAttendanceHistory() {
     const studentId = localStorage.getItem("student_id_no");
     if (!token || !studentId) return;
 
-    axios
+    api
       .get<
         {
           event_id: number;
@@ -85,12 +83,10 @@ function StudentAttendanceHistory() {
           status: string;
           attendance_time: string | null;
         }[]
-      >(`${import.meta.env.VITE_API_URL}/attendance/my-history`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      >("/attendance/my-history")
       .then((res) => setMyAttendance(res.data as MyAttendance[]))
       .catch(() => {
-        fetchAllAttendance(events, studentId, token);
+        fetchAllAttendance(events, studentId);
       })
       .finally(() => setLoadingAttendance(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps

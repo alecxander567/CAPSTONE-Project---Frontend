@@ -8,8 +8,10 @@ import RecognitionModal from "../../components/RecognitionModal/RecognitionModal
 import SuccessAlert from "../../components/SuccessAlert/SuccessAlert";
 import ErrorAlert from "../../components/SuccessAlert/ErrorAlert";
 import EditStudentModal from "../../components/EditStudentModal/EditStudentModal";
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import axios from "axios";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { isAxiosError } from "axios";
+import { api } from "../../api/axiosConfig";
+import { API_BASE_URL } from "../../api/config";
 import "./Students.css";
 
 interface Student {
@@ -27,9 +29,6 @@ interface Student {
 }
 
 type FingerprintStatus = "not_enrolled" | "pending" | "enrolled" | "failed";
-
-const API_BASE_URL = `${import.meta.env.VITE_API_URL}`;
-const DEFAULT_DEVICE_ID = "esp32-default";
 
 const FingerprintStatusBadge = ({ status }: { status: FingerprintStatus }) => {
   const statusMap: Record<
@@ -130,8 +129,8 @@ const ProgramStudents = () => {
 
     setIsClearingAll(true);
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/fingerprints/clear-all-pending`,
+      const response = await api.post(
+        "/fingerprints/clear-all-pending",
         {},
         { timeout: 10000 },
       );
@@ -152,7 +151,7 @@ const ProgramStudents = () => {
       await refreshStudents();
     } catch (err) {
       const message =
-        axios.isAxiosError(err) ?
+        isAxiosError(err) ?
           err.response?.data?.detail || err.message || "Unknown error"
         : "Unknown error";
       showAlert(`Failed to clear pending enrollments: ${message}`, false);
@@ -211,7 +210,7 @@ const ProgramStudents = () => {
       setShowEnrollmentModal(true);
     } catch (err) {
       const message =
-        axios.isAxiosError(err) ?
+        isAxiosError(err) ?
           err.response?.data?.detail || err.message || "Unknown error"
         : "Unknown error";
       showAlert(`Failed to start enrollment: ${message}`, false);
@@ -252,8 +251,8 @@ const ProgramStudents = () => {
   const handleClearPending = async (student: Student) => {
     setClearingPendingId(student.id);
     try {
-      await axios.post(
-        `${API_BASE_URL}/fingerprints/reset-enrollment/${student.id}`,
+      await api.post(
+        `/fingerprints/reset-enrollment/${student.id}`,
         {},
         { headers: { "Content-Type": "application/json" }, timeout: 10000 },
       );
@@ -273,7 +272,7 @@ const ProgramStudents = () => {
       await refreshStudents();
     } catch (err) {
       const message =
-        axios.isAxiosError(err) ?
+        isAxiosError(err) ?
           err.response?.data?.detail || err.message || "Unknown error"
         : "Unknown error";
       showAlert(`Failed to clear pending enrollment: ${message}`, false);
@@ -291,8 +290,8 @@ const ProgramStudents = () => {
     const fingerId = student?.finger_id;
 
     try {
-      await axios.post(
-        `${API_BASE_URL}/fingerprints/unenroll-fingerprint/${studentId}`,
+      await api.post(
+        `/fingerprints/unenroll-fingerprint/${studentId}`,
         {},
         { headers: { "Content-Type": "application/json" }, timeout: 10000 },
       );
@@ -321,8 +320,8 @@ const ProgramStudents = () => {
             return;
           }
           try {
-            const res = await axios.get(
-              `${API_BASE_URL}/fingerprints/get-status?finger_id=${fingerId}&device_id=${DEFAULT_DEVICE_ID}`,
+            const res = await api.get(
+              `/fingerprints/get-status?finger_id=${fingerId}`,
             );
             const { status, step, message } = res.data;
 
@@ -351,7 +350,7 @@ const ProgramStudents = () => {
       await refreshStudents();
     } catch (err) {
       let errorMessage = "Failed to unenroll fingerprint";
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         if (err.response)
           errorMessage =
             err.response.data?.detail || `Server error: ${err.response.status}`;
@@ -589,7 +588,7 @@ const ProgramStudents = () => {
                             src={
                               student.profile_image.startsWith("http") ?
                                 student.profile_image
-                              : `${import.meta.env.VITE_API_URL}/${student.profile_image.replace(/^\//, "")}`
+                              : `${API_BASE_URL}/${student.profile_image.replace(/^\//, "")}`
                             }
                             alt={`${student.first_name} ${student.last_name}`}
                             className="students-pg-avatar-image"

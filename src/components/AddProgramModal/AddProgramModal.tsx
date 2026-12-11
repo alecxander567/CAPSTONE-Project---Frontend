@@ -4,7 +4,7 @@ import { useAddProgram, useEditProgram } from "../../hooks/useProgram";
 import type { ProgramData } from "../../hooks/useProgram";
 import SuccessAlert from "../SuccessAlert/SuccessAlert";
 import ErrorAlert from "../SuccessAlert/ErrorAlert";
-import axios from "axios";
+import { isAxiosError } from "axios";
 
 interface AddProgramModalProps {
   show: boolean;
@@ -65,7 +65,7 @@ const AddProgramModal: React.FC<AddProgramModalProps> = ({
       setShowSuccess(true);
     } catch (err) {
       const message =
-        axios.isAxiosError(err) && err.response?.data?.detail ?
+        isAxiosError(err) && err.response?.data?.detail ?
           String(err.response.data.detail)
         : "Something went wrong. Please try again.";
       setErrorMessage(message);

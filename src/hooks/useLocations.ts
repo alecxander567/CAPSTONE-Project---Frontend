@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export interface Location {
   id: number;
@@ -15,9 +15,7 @@ export const useLocations = () => {
   const fetchLocations = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get<Location[]>(
-        `${import.meta.env.VITE_API_URL}/locations/`,
-      );
+      const res = await api.get<Location[]>("/locations/");
       setLocations(res.data);
       setError(null);
     } catch (err) {
@@ -33,12 +31,7 @@ export const useLocations = () => {
   }, [fetchLocations]);
 
   const createLocation = async (name: string): Promise<Location> => {
-    const token = localStorage.getItem("token");
-    const res = await axios.post<Location>(
-      `${import.meta.env.VITE_API_URL}/locations/`,
-      { name },
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
+    const res = await api.post<Location>("/locations/", { name });
     setLocations((prev) =>
       [...prev, res.data].sort((a, b) => a.name.localeCompare(b.name)),
     );

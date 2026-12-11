@@ -1,4 +1,5 @@
 import "./StudentDashboard.css";
+import { API_BASE_URL } from "../../api/config";
 import StudentSidebar from "../../components/StudentSidebar/StudentSidebar";
 import { useEvents } from "../../hooks/useEvents";
 import type { AppEvent } from "../../hooks/useEvents";
@@ -159,7 +160,7 @@ function StudentDashboard() {
       if (token) {
         const authToken = localStorage.getItem("token");
         await fetch(
-          `${import.meta.env.VITE_API_URL}/notifications/save-token`,
+          `${API_BASE_URL}/notifications/save-token`,
           {
             method: "POST",
             headers: {

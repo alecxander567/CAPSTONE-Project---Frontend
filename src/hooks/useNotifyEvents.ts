@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import axios, { AxiosError } from "axios";
+import { AxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
-const API_BASE_URL = `${import.meta.env.VITE_API_URL}`;
 const POLLING_INTERVAL = 15000; // primary channel now
 
 export interface Notification {
@@ -30,11 +30,7 @@ const fetchNotifications = async () => {
   isFetchingNotifications = true;
 
   try {
-    const token = localStorage.getItem("token");
-    const response = await axios.get<Notification[]>(
-      `${API_BASE_URL}/notifications/`,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
+    const response = await api.get<Notification[]>("/notifications/");
 
     sharedNotificationsMap.clear();
     response.data.forEach((n) => sharedNotificationsMap.set(n.id, n));
@@ -117,17 +113,9 @@ export const useNotifications = () => {
   const markAsRead = async (notificationId: number) => {
     setMarkingIds((prev) => [...prev, notificationId]);
     try {
-      const token = localStorage.getItem("token");
-      await axios.patch(
-        `${API_BASE_URL}/notifications/${notificationId}/read`,
-        null,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        },
-      );
+      await api.patch(`/notifications/${notificationId}/read`, null, {
+        headers: { "Content-Type": "application/json" },
+      });
 
       const notification = sharedNotificationsMap.get(notificationId);
       if (notification) {
@@ -151,18 +139,14 @@ export const useNotifications = () => {
   const markAllAsRead = async () => {
     setIsMarkingAll(true);
     try {
-      const token = localStorage.getItem("token");
       const unreadIds = Array.from(sharedNotificationsMap.values())
         .filter((n) => !n.is_read)
         .map((n) => n.id);
 
       await Promise.all(
         unreadIds.map((id) =>
-          axios.patch(`${API_BASE_URL}/notifications/${id}/read`, null, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
+          api.patch(`/notifications/${id}/read`, null, {
+            headers: { "Content-Type": "application/json" },
           }),
         ),
       );
@@ -182,10 +166,7 @@ export const useNotifications = () => {
   const deleteNotification = async (notificationId: number) => {
     setDeletingIds((prev) => [...prev, notificationId]);
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`${API_BASE_URL}/notifications/${notificationId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await api.delete(`/notifications/${notificationId}`);
 
       sharedNotificationsMap.delete(notificationId);
       notifyAllListeners();
@@ -202,10 +183,7 @@ export const useNotifications = () => {
   const deleteAllNotifications = async () => {
     setIsDeleting(true);
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`${API_BASE_URL}/notifications/`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await api.delete("/notifications/");
 
       sharedNotificationsMap.clear();
       notifyAllListeners();

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { isAxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
 export interface Student {
   id: number;
@@ -17,12 +18,8 @@ export interface ProgramData {
   studentList?: Student[];
 }
 
-const getAuthHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem("token")}`,
-});
-
 const getErrorMessage = (err: unknown, fallback: string): string => {
-  if (axios.isAxiosError(err) && err.response?.data?.detail) {
+  if (isAxiosError(err) && err.response?.data?.detail) {
     return String(err.response.data.detail);
   }
   return fallback;
@@ -37,16 +34,15 @@ export const usePrograms = () => {
     const fetchPrograms = async () => {
       setLoading(true);
       try {
-        const { data } = await axios.get<ProgramData[]>(
-          `${import.meta.env.VITE_API_URL}/programs/counts`,
-          { withCredentials: true },
-        );
+        const { data } = await api.get<ProgramData[]>("/programs/counts", {
+          withCredentials: true,
+        });
 
         const programsWithStudents = await Promise.all(
           data.map(async (prog) => {
             try {
-              const { data: students } = await axios.get<Student[]>(
-                `${import.meta.env.VITE_API_URL}/programs/${prog.code}/students`,
+              const { data: students } = await api.get<Student[]>(
+                `/programs/${prog.code}/students`,
                 { withCredentials: true },
               );
               return { ...prog, studentList: students };
@@ -81,10 +77,10 @@ export const useAddProgram = () => {
     setError(null);
 
     try {
-      const { data } = await axios.post<ProgramData>(
-        `${import.meta.env.VITE_API_URL}/programs/`,
+      const { data } = await api.post<ProgramData>(
+        "/programs/",
         { code, name },
-        { withCredentials: true, headers: getAuthHeaders() },
+        { withCredentials: true },
       );
       return data;
     } catch (err) {
@@ -108,10 +104,10 @@ export const useEditProgram = () => {
     setError(null);
 
     try {
-      const { data } = await axios.put<ProgramData>(
-        `${import.meta.env.VITE_API_URL}/programs/${id}`,
+      const { data } = await api.put<ProgramData>(
+        `/programs/${id}`,
         { code, name },
-        { withCredentials: true, headers: getAuthHeaders() },
+        { withCredentials: true },
       );
       return data;
     } catch (err) {
@@ -135,9 +131,8 @@ export const useDeleteProgram = () => {
     setError(null);
 
     try {
-      await axios.delete(`${import.meta.env.VITE_API_URL}/programs/${id}`, {
+      await api.delete(`/programs/${id}`, {
         withCredentials: true,
-        headers: getAuthHeaders(),
       });
     } catch (err) {
       const message = getErrorMessage(err, "Something went wrong");

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export function useAttendancePerEvent(year: string = "all") {
   const [data, setData] = useState([]);
@@ -8,8 +8,8 @@ export function useAttendancePerEvent(year: string = "all") {
 
   useEffect(() => {
     const params = year !== "all" ? { year } : {};
-    axios
-      .get(`${import.meta.env.VITE_API_URL}/attendance/per-event`, { params })
+    api
+      .get("/attendance/per-event", { params })
       .then((res) => {
         setData(res.data);
         setLoading(false);

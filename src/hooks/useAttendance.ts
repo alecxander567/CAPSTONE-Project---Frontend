@@ -1,10 +1,9 @@
 import { useState } from "react";
-import axios from "axios";
-
-const API_URL = `${import.meta.env.VITE_API_URL}/fingerprints`;
+import { isAxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
 const getErrorMessage = (err: unknown, fallback: string): string => {
-  if (axios.isAxiosError(err) && err.response?.data?.detail) {
+  if (isAxiosError(err) && err.response?.data?.detail) {
     return String(err.response.data.detail);
   }
   return fallback;
@@ -23,7 +22,7 @@ export const useAttendance = () => {
       // a 409 with a descriptive detail message if another mode is active.
       // event_id pins the fleet to this specific event so mark-attendance
       // knows exactly where to write, instead of guessing by date.
-      const res = await axios.post(`${API_URL}/start-attendance`, {
+      const res = await api.post("/fingerprints/start-attendance", {
         event_id: eventId,
       });
       return res.data;
@@ -42,7 +41,7 @@ export const useAttendance = () => {
     setError(null);
 
     try {
-      const res = await axios.post(`${API_URL}/stop-attendance`);
+      const res = await api.post("/fingerprints/stop-attendance");
       return res.data;
     } catch (err) {
       console.error("Failed to stop attendance:", err);

@@ -1,5 +1,6 @@
 import Sidebar from "../../components/Sidebar/Sidebar";
 import { useUserProfile } from "../../hooks/useUserProfile";
+import { API_BASE_URL } from "../../api/config";
 import SuccessAlert from "../../components/SuccessAlert/SuccessAlert";
 import ErrorAlert from "../../components/SuccessAlert/ErrorAlert";
 import type { ChangeEvent, FormEvent } from "react";
@@ -477,7 +478,7 @@ function Settings() {
                           src={
                             profile.profile_image.startsWith("http") ?
                               profile.profile_image
-                            : `${import.meta.env.VITE_API_URL}/${profile.profile_image.replace(/^\//, "")}`
+                            : `${API_BASE_URL}/${profile.profile_image.replace(/^\//, "")}`
                           }
                           alt="Profile"
                           style={{

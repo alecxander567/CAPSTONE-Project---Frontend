@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 import type { EventStatus } from "./useEvents";
 
 export interface CalendarEvent {
@@ -32,8 +32,8 @@ export const useCalendarEvents = () => {
         setLoading(true);
         setError(null);
 
-        const response = await axios.get<{ events: CalendarEvent[] }>(
-          `${import.meta.env.VITE_API_URL}/events/calendar`,
+        const response = await api.get<{ events: CalendarEvent[] }>(
+          "/events/calendar",
           { params: { year, month } },
         );
 

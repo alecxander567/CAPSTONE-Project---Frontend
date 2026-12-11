@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export const useAdminExists = () => {
   const [adminExists, setAdminExists] = useState(false);
 
   useEffect(() => {
-    axios
-      .get(`${import.meta.env.VITE_API_URL}/auth/admin-exists`)
+    api
+      .get("/auth/admin-exists")
       .then((res) => setAdminExists(res.data.exists))
       .catch((err) => {
         console.error("Admin check failed:", err);

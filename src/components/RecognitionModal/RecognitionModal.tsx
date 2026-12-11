@@ -1,8 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import axios from "axios";
+import { api } from "../../api/axiosConfig";
 import "../EnrollmentModal/EnrollmentModal.css";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
 const DEFAULT_DEVICE_ID = "esp32-default";
 const RECOGNITION_TIMEOUT = 30000;
 const RECOGNITION_TIMEOUT_SECONDS = RECOGNITION_TIMEOUT / 1000;
@@ -106,11 +105,9 @@ const RecognitionModal = ({
   // user/device. Fire-and-forget.
   const cancelOnServer = useCallback((id: number) => {
     if (!id) return;
-    axios
-      .post(`${API_BASE_URL}/fingerprints/cancel-recognition/${id}`)
-      .catch((err) => {
-        console.warn("Failed to cancel recognition on server:", err);
-      });
+    api.post(`/fingerprints/cancel-recognition/${id}`).catch((err) => {
+      console.warn("Failed to cancel recognition on server:", err);
+    });
   }, []);
 
   const safeOnRecognized = useCallback(
@@ -206,6 +203,17 @@ const RecognitionModal = ({
     });
   }, [currentStep]);
 
+  // Escape closes the modal; the polling effect's cleanup cancels the
+  // recognition session on the server.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
   useEffect(() => {
     if (!isOpen) {
       clearTimers();
@@ -236,11 +244,10 @@ const RecognitionModal = ({
 
     const startRecognition = async () => {
       try {
-        const res = await axios.post(
-          `${API_BASE_URL}/fingerprints/start-recognition/${userId}`,
-        );
+        const res = await api.post(`/fingerprints/start-recognition/${userId}`);
 
-        const targetFingerId = res.data.target_finger_id;
+        // Fall back to the prop if the server response omits the target.
+        const targetFingerId = res.data.target_finger_id ?? fingerId;
         targetDeviceRef.current = res.data.target_device || "Unknown";
         setTargetDevice(targetDeviceRef.current);
 
@@ -314,20 +321,14 @@ const RecognitionModal = ({
           pollAttemptsRef.current++;
 
           try {
-            const url = `${API_BASE_URL}/fingerprints/get-recognition-result?finger_id=${targetFingerId}&device_id=${deviceId}`;
-
-            console.log(`[Poll ${pollAttemptsRef.current}] Checking: ${url}`);
-            const res = await axios.get(url, { timeout: 5000 });
-
-            const { status, matched } = res.data;
-            console.log(
-              `[Poll ${pollAttemptsRef.current}] Response: status=${status}, matched=${matched}`,
+            const res = await api.get(
+              `/fingerprints/get-recognition-result?finger_id=${targetFingerId}&device_id=${deviceId}`,
+              { timeout: 5000 },
             );
 
+            const { status, matched } = res.data;
+
             if (status === "done" && !isResolvedRef.current) {
-              console.log(
-                `[Recognition] Result received: ${matched ? "MATCH" : "NO MATCH"}`,
-              );
               isResolvedRef.current = true;
               clearTimers();
               updateStepUI(matched ? "success" : "error");
@@ -382,7 +383,7 @@ const RecognitionModal = ({
                 onClose?.();
               }, 1500);
             } else if (status === "not_in_recognition_mode") {
-              console.log("Device not in recognition mode, waiting...");
+              // Device is not in recognition mode yet; keep polling.
             }
           } catch (err) {
             console.error("Polling error:", err);
@@ -465,7 +466,15 @@ const RecognitionModal = ({
         cancelOnServer(userId);
       }
     };
-  }, [isOpen, userId, updateStepUI, safeOnRecognized, onClose, cancelOnServer]);
+  }, [
+    isOpen,
+    userId,
+    fingerId,
+    updateStepUI,
+    safeOnRecognized,
+    onClose,
+    cancelOnServer,
+  ]);
 
   if (!isOpen) return null;
 
@@ -480,7 +489,11 @@ const RecognitionModal = ({
 
   return (
     <div className="enrollment-modal-overlay">
-      <div className="enrollment-modal-content">
+      <div
+        className="enrollment-modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Fingerprint recognition">
         <div className="enrollment-header">
           <div className="enrollment-header-top">
             <div className="enrollment-header-titles">

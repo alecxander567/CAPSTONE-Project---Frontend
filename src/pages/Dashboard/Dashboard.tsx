@@ -1,5 +1,6 @@
 import Sidebar from "../../components/Sidebar/Sidebar";
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../api/config";
 import { usePrograms } from "../../hooks/useProgram";
 import { useEvents } from "../../hooks/useEvents";
 import { useDeviceStatus } from "../../hooks/useDeviceStatus";
@@ -90,7 +91,7 @@ function Dashboard() {
       if (token) {
         const authToken = localStorage.getItem("token");
         await fetch(
-          `${import.meta.env.VITE_API_URL}/notifications/save-token`,
+          `${API_BASE_URL}/notifications/save-token`,
           {
             method: "POST",
             headers: {

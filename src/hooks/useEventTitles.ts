@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export interface EventTitle {
   id: number;
@@ -15,9 +15,7 @@ export const useEventTitles = () => {
   const fetchTitles = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get<EventTitle[]>(
-        `${import.meta.env.VITE_API_URL}/event-titles/`,
-      );
+      const res = await api.get<EventTitle[]>("/event-titles/");
       setTitles(res.data);
       setError(null);
     } catch (err) {
@@ -33,12 +31,7 @@ export const useEventTitles = () => {
   }, [fetchTitles]);
 
   const createTitle = async (name: string): Promise<EventTitle> => {
-    const token = localStorage.getItem("token");
-    const res = await axios.post<EventTitle>(
-      `${import.meta.env.VITE_API_URL}/event-titles/`,
-      { name },
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
+    const res = await api.post<EventTitle>("/event-titles/", { name });
     setTitles((prev) =>
       [...prev, res.data].sort((a, b) => a.name.localeCompare(b.name)),
     );

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export function useStudentsPerProgram(year: string = "all") {
   const [data, setData] = useState<{ program: string; students: number }[]>([]);
@@ -8,10 +8,8 @@ export function useStudentsPerProgram(year: string = "all") {
 
   useEffect(() => {
     const params = year !== "all" ? { year } : {};
-    axios
-      .get(`${import.meta.env.VITE_API_URL}/attendance/students-per-program`, {
-        params,
-      })
+    api
+      .get("/attendance/students-per-program", { params })
       .then((res) => {
         setData(res.data);
         setLoading(false);

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import axios from "axios";
+import { isAxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
 export const usePassword = () => {
   const [loading, setLoading] = useState(false);
@@ -12,10 +13,9 @@ export const usePassword = () => {
     try {
       const cleanedEmail = email.trim().toLowerCase();
 
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/auth/forgot-password`,
-        { email: cleanedEmail },
-      );
+      const res = await api.post("/auth/forgot-password", {
+        email: cleanedEmail,
+      });
 
       // Backend now emails the reset link directly and returns only a
       // generic confirmation message — no token in the response anymore.
@@ -23,7 +23,7 @@ export const usePassword = () => {
     } catch (err: unknown) {
       let message = "Something went wrong. Please try again.";
 
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         message = err.response?.data?.detail ?? message;
       } else if (err instanceof Error) {
         message = err.message;
@@ -41,19 +41,16 @@ export const usePassword = () => {
     setError(null);
 
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_API_URL}/auth/reset-password`,
-        {
-          token: token,
-          new_password: newPassword,
-        },
-      );
+      const response = await api.post("/auth/reset-password", {
+        token: token,
+        new_password: newPassword,
+      });
 
       return response.data;
     } catch (err: unknown) {
       let message = "Reset failed. Please try again.";
 
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         message = err.response?.data?.detail ?? message;
       } else if (err instanceof Error) {
         message = err.message;

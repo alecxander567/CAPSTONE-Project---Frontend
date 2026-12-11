@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export interface ProgramAttendance {
   program: string;
@@ -14,8 +14,8 @@ export function useAttendancePerProgram() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    axios
-      .get(`${import.meta.env.VITE_API_URL}/attendance/per-program`)
+    api
+      .get("/attendance/per-program")
       .then((res) => setData(res.data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));

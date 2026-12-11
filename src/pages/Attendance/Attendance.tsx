@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import { usePrograms } from "../../hooks/useProgram";
 import type { AppEvent } from "../../hooks/useEvents";
 import { useEvents } from "../../hooks/useEvents";
 import { useAttendance } from "../../hooks/useAttendance";
+import { api } from "../../api/axiosConfig";
+import { API_BASE_URL } from "../../api/config";
 import "./Attendance.css";
 
 interface Event {
@@ -29,41 +31,35 @@ async function fetchAttendanceRecords(
     React.SetStateAction<Record<string, string>>
   >,
   setStudentTime: React.Dispatch<React.SetStateAction<Record<string, string>>>,
+  signal?: AbortSignal,
 ) {
-  try {
-    const res = await fetch(
-      `${import.meta.env.VITE_API_URL}/attendance/by-event/${eventId}`,
-    );
-    if (!res.ok) {
-      console.error(`HTTP Error: ${res.status} ${res.statusText}`);
-      return;
-    }
-    const data: {
-      student_id_no: string;
-      status: string;
-      attendance_time?: string;
-    }[] = await res.json();
+  const res = await fetch(
+    `${API_BASE_URL}/attendance/by-event/${eventId}`,
+    { signal },
+  );
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
 
-    console.log("Attendance data:", data);
+  const data: {
+    student_id_no: string;
+    status: string;
+    attendance_time?: string;
+  }[] = await res.json();
 
-    setStudentStatus((prev) => {
-      const updated = { ...prev };
-      data.forEach((item) => {
-        updated[item.student_id_no] = item.status;
-      });
-      return updated;
+  setStudentStatus((prev) => {
+    const updated = { ...prev };
+    data.forEach((item) => {
+      updated[item.student_id_no] = item.status;
     });
-    setStudentTime((prev) => {
-      const updated = { ...prev };
-      data.forEach((item) => {
-        if (item.attendance_time)
-          updated[item.student_id_no] = item.attendance_time;
-      });
-      return updated;
+    return updated;
+  });
+  setStudentTime((prev) => {
+    const updated = { ...prev };
+    data.forEach((item) => {
+      if (item.attendance_time)
+        updated[item.student_id_no] = item.attendance_time;
     });
-  } catch (err) {
-    console.error("Failed to fetch attendance updates:", err);
-  }
+    return updated;
+  });
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -89,11 +85,7 @@ function Attendance() {
   const [studentTime, setStudentTime] = useState<Record<string, string>>({});
   const [yearLevelFilter, setYearLevelFilter] = useState<string>("ALL");
   const [sortOption, setSortOption] = useState<SortOption>("lastname-asc");
-  const attendanceActiveRef = useRef(false);
-
-  useEffect(() => {
-    attendanceActiveRef.current = attendanceActive;
-  }, [attendanceActive]);
+  const [recordsError, setRecordsError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!eventId) return;
@@ -116,16 +108,24 @@ function Attendance() {
     fetchEvent();
   }, [eventId, getEventById]);
 
+  // Restore the Start/Stop state after a refresh: the session lives in the DB.
   useEffect(() => {
+    if (!eventId) return;
+    let cancelled = false;
+    api
+      .get("/fingerprints/attendance-session")
+      .then(({ data }) => {
+        if (!cancelled && data.active && Number(eventId) === data.event_id) {
+          setAttendanceActive(true);
+        }
+      })
+      .catch(() => {
+        /* non-fatal: the button just defaults to "Start" */
+      });
     return () => {
-      if (attendanceActiveRef.current) {
-        stopAttendance().catch((err) =>
-          console.error("Failed to stop attendance on unmount:", err),
-        );
-      }
+      cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [eventId]);
 
   useEffect(() => {
     if (programs.length === 0) return;
@@ -144,11 +144,41 @@ function Attendance() {
 
   useEffect(() => {
     if (!eventId) return;
-    fetchAttendanceRecords(eventId, setStudentStatus, setStudentTime);
-    const interval = setInterval(() => {
-      fetchAttendanceRecords(eventId, setStudentStatus, setStudentTime);
-    }, 3000);
-    return () => clearInterval(interval);
+    const controller = new AbortController();
+    let inFlight = false;
+
+    const load = async () => {
+      if (inFlight || document.visibilityState === "hidden") return;
+      inFlight = true;
+      try {
+        await fetchAttendanceRecords(
+          eventId,
+          setStudentStatus,
+          setStudentTime,
+          controller.signal,
+        );
+        setRecordsError(null);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setRecordsError("Could not load attendance records.");
+        }
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    load();
+    const interval = setInterval(load, 3000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [eventId]);
 
   // ── Sort comparator ───────────────────────────────────────────────────────
@@ -373,7 +403,7 @@ function Attendance() {
             </div>
           </div>
 
-          {attendanceError && (
+          {(attendanceError || recordsError) && (
             <div
               className="attendance-alert-danger"
               style={{ marginBottom: "1rem" }}>
@@ -381,7 +411,7 @@ function Attendance() {
                 className="bi bi-exclamation-triangle-fill"
                 style={{ marginRight: "0.5rem" }}
               />
-              {attendanceError}
+              {attendanceError || recordsError}
             </div>
           )}
 
@@ -446,8 +476,8 @@ function Attendance() {
                               </th>
                               <th
                                 className="attendance-th-center"
-                                style={{ width: 170 }}>
-                                Date
+                                style={{ width: 190 }}>
+                                Date &amp; Time
                               </th>
                             </tr>
                           </thead>
@@ -549,10 +579,12 @@ function Attendance() {
                                     {studentTime[student.student_id_no] ?
                                       new Date(
                                         studentTime[student.student_id_no],
-                                      ).toLocaleDateString("en-US", {
+                                      ).toLocaleString("en-US", {
                                         year: "numeric",
                                         month: "short",
                                         day: "numeric",
+                                        hour: "numeric",
+                                        minute: "2-digit",
                                       })
                                     : <span style={{ color: "#cbd5e1" }}>
                                         —

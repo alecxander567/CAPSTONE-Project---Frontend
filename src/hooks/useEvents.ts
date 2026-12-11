@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export type EventStatus = "upcoming" | "ongoing" | "done";
 
@@ -63,9 +63,7 @@ export const useEvents = (): UseEventsResult => {
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get<AppEvent[]>(
-        `${import.meta.env.VITE_API_URL}/events/`,
-      );
+      const response = await api.get<AppEvent[]>("/events/");
       setEvents(response.data);
       setTotalEvents(response.data.length);
       setError(null);
@@ -85,11 +83,7 @@ export const useEvents = (): UseEventsResult => {
     const token = localStorage.getItem("token");
     if (!token) throw new Error("User not authenticated");
 
-    const response = await axios.post<AppEvent>(
-      `${import.meta.env.VITE_API_URL}/events/`,
-      data,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
+    const response = await api.post<AppEvent>("/events/", data);
 
     setEvents((prev) => [...prev, response.data]);
     setTotalEvents((prev) => prev + 1);
@@ -99,11 +93,7 @@ export const useEvents = (): UseEventsResult => {
     const token = localStorage.getItem("token");
     if (!token) throw new Error("User not authenticated");
 
-    const response = await axios.put<AppEvent>(
-      `${import.meta.env.VITE_API_URL}/events/${id}`,
-      data,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
+    const response = await api.put<AppEvent>(`/events/${id}`, data);
 
     setEvents((prev) => prev.map((e) => (e.id === id ? response.data : e)));
   };
@@ -112,9 +102,7 @@ export const useEvents = (): UseEventsResult => {
     const token = localStorage.getItem("token");
     if (!token) throw new Error("User not authenticated");
 
-    await axios.delete(`${import.meta.env.VITE_API_URL}/events/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await api.delete(`/events/${id}`);
 
     setEvents((prev) => prev.filter((e) => e.id !== id));
     setTotalEvents((prev) => prev - 1);
@@ -125,9 +113,7 @@ export const useEvents = (): UseEventsResult => {
       const existing = events.find((e) => e.id === id);
       if (existing) return existing;
 
-      const res = await axios.get<AppEvent>(
-        `${import.meta.env.VITE_API_URL}/events/${id}`,
-      );
+      const res = await api.get<AppEvent>(`/events/${id}`);
       return res.data;
     },
     [events],

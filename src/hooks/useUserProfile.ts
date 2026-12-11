@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { isAxiosError } from "axios";
+import { api } from "../api/axiosConfig";
 
 interface UserProfile {
   id: number;
@@ -35,15 +36,6 @@ export const useUserProfile = () => {
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const getApiUrl = () => {
-    const url = import.meta.env.VITE_API_URL;
-    if (!url) {
-      console.error("VITE_API_URL is not defined!");
-      return "http://localhost:8000";
-    }
-    return url.replace(/\/$/, "");
-  };
-
   const fetchUserProfile = async () => {
     try {
       setLoading(true);
@@ -56,17 +48,12 @@ export const useUserProfile = () => {
         return;
       }
 
-      const apiUrl = getApiUrl();
-      const response = await axios.get<UserProfile>(`${apiUrl}/auth/profile`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await api.get<UserProfile>("/auth/profile");
 
       setProfile(response.data);
     } catch (err: unknown) {
       console.error("Error fetching user profile:", err);
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         const errorMessage =
           err.response?.data?.detail ||
           err.message ||
@@ -99,21 +86,17 @@ export const useUserProfile = () => {
         }
       });
 
-      const apiUrl = getApiUrl();
-      const url = `${apiUrl}/auth/profile`;
-
-      const response = await axios.put<UserProfile>(url, filteredPayload, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await api.put<UserProfile>(
+        "/auth/profile",
+        filteredPayload,
+        { headers: { "Content-Type": "application/json" } },
+      );
 
       setProfile(response.data);
       return response.data;
     } catch (err: unknown) {
       console.error("Error updating profile:", err);
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         const errorMessage =
           err.response?.data?.detail ||
           err.message ||
@@ -141,19 +124,13 @@ export const useUserProfile = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      const apiUrl = getApiUrl();
-
-      await axios.post(`${apiUrl}/auth/profile/upload-picture`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      // Let axios/browser set the multipart boundary itself.
+      await api.post("/auth/profile/upload-picture", formData);
 
       await fetchUserProfile();
     } catch (err: unknown) {
       console.error("Error uploading profile picture:", err);
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         const errorMessage =
           err.response?.data?.detail ||
           err.message ||
@@ -178,18 +155,12 @@ export const useUserProfile = () => {
       const token = localStorage.getItem("token");
       if (!token) throw new Error("No authentication token found");
 
-      const apiUrl = getApiUrl();
-
-      await axios.delete(`${apiUrl}/auth/profile/delete-picture`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      await api.delete("/auth/profile/delete-picture");
 
       await fetchUserProfile();
     } catch (err: unknown) {
       console.error("Error deleting profile picture:", err);
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         const errorMessage =
           err.response?.data?.detail ||
           err.message ||

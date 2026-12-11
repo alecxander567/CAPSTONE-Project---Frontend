@@ -1,5 +1,6 @@
 import StudentSidebar from "../../components/StudentSidebar/StudentSidebar";
 import { useUserProfile } from "../../hooks/useUserProfile";
+import { API_BASE_URL } from "../../api/config";
 import SuccessAlert from "../../components/SuccessAlert/SuccessAlert";
 import ErrorAlert from "../../components/SuccessAlert/ErrorAlert";
 import type { ChangeEvent, FormEvent } from "react";
@@ -177,7 +178,7 @@ function StudentSettings() {
     if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
       return imagePath;
     }
-    return `${import.meta.env.VITE_API_URL}/${imagePath.replace(/^\//, "")}`;
+    return `${API_BASE_URL}/${imagePath.replace(/^\//, "")}`;
   };
 
   const getStatusBadgeStyle = (status: string) => {

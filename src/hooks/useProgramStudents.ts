@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import axios from "axios";
+import { api } from "../api/axiosConfig";
 
 export interface Student {
   id: number;
@@ -24,8 +24,8 @@ export const useProgramStudents = (programCode: string) => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get<Student[]>(
-        `${import.meta.env.VITE_API_URL}/programs/${programCode}/students`,
+      const res = await api.get<Student[]>(
+        `/programs/${programCode}/students`,
         { timeout: 10000 },
       );
       setStudents(res.data);
