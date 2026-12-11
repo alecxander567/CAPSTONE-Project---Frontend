@@ -38,8 +38,8 @@ body {
   .dashboard-main {
     margin-left: 0;
     width: 100%;
-    padding-top: 56px;
-    padding-bottom: 70px;
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
 }
 
@@ -145,7 +145,7 @@ body {
 /* ── Dashboard Content ── */
 .dashboard-content {
   padding: 0 2rem 2rem 2rem;
-  max-width: 1600px;
+  max-width: var(--page-max-width);
   margin: -50px auto 0 auto;
   width: 100%;
   box-sizing: border-box;

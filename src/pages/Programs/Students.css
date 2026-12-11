@@ -587,7 +587,7 @@
 @media (max-width: 991px) {
   .students-pg-content {
     margin-left: 0;
-    padding-top: 56px;
+    padding-top: var(--mobile-topbar-height);
     padding-bottom: 6rem;
   }
 

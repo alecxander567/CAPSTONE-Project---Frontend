@@ -31,7 +31,8 @@
   .content-area {
     margin-left: 0;
     width: 100%;
-    padding-top: 50px;
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
 }
 
@@ -108,7 +109,7 @@
 }
 
 .content-wrapper {
-  max-width: 1600px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
   width: 100%;
   padding-top: 1.5rem; /* CHANGED: was 4rem — reduced gap below hero */
@@ -297,10 +298,15 @@
   color: #cbd5e1;
 }
 
+@media (max-width: 991px) {
+  .dashboard-header {
+    padding: 2rem 1.5rem 50px;
+  }
+}
+
 @media (max-width: 768px) {
   .dashboard-header {
-    padding: 0.75rem 1.5rem; /* was 1rem */
-    padding-bottom: 50px;
+    padding: 1.75rem 1.5rem 50px;
   }
 
   .content-wrapper {

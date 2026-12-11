@@ -37,7 +37,7 @@
 }
 
 .attendance-content-wrapper {
-  max-width: 1600px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
   width: 100%;
   padding: 2.5rem 1.5rem 2rem;
@@ -454,15 +454,18 @@
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 991px) {
   .attendance-content-area {
     margin-left: 0 !important;
     width: 100% !important;
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
+}
 
-  /* More top padding on the hero in mobile — enough to clear the back button */
+@media (max-width: 768px) {
   .attendance-header {
-    padding-top: 7.5rem;
+    padding-top: 2rem;
   }
 
   /* More bottom padding on the content area in mobile */
@@ -470,11 +473,12 @@
     padding-bottom: 4rem;
   }
 
-  /* Back button: icon only, pushed further from top on mobile */
+  /* Back button: icon only on mobile */
   .attendance-btn-back {
     padding: 0.6rem 0.85rem;
     gap: 0;
-    top: 5rem;
+    top: 1.5rem;
+    left: 1rem;
   }
 
   .attendance-btn-back-label {

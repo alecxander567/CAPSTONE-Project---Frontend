@@ -33,7 +33,7 @@
   .programs-pg-content {
     margin-left: 0;
     width: 100%;
-    padding-top: 56px;
+    padding-top: var(--mobile-topbar-height);
   }
 }
 
@@ -49,7 +49,7 @@
 
 @media (max-width: 991px) {
   .programs-pg-header {
-    padding: 1.25rem 1.5rem 4rem 1.5rem;
+    padding: 2rem 1.5rem 4rem 1.5rem;
   }
 }
 

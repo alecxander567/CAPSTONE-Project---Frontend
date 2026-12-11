@@ -108,7 +108,7 @@
 /* ── Content wrapper ── */
 .ah-content-wrapper {
   padding: 0 2rem 4rem 2rem;
-  max-width: 1600px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
@@ -529,8 +529,8 @@
   .ah-content-area {
     margin-left: 0;
     width: 100%;
-    padding-top: 56px;
-    padding-bottom: 70px;
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
 }
 

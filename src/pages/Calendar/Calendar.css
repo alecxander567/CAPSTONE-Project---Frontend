@@ -87,7 +87,7 @@
 
 /* ── Content ─────────────────────────────────────────────────────────────────── */
 .calendar-content-wrapper {
-  max-width: 1600px;
+  max-width: var(--page-max-width);
   margin: -40px auto 0;
   width: 100%;
   padding: 0 2rem 6rem;
@@ -291,17 +291,18 @@
   .calendar-page-wrapper {
     margin-left: 0;
     width: 100%;
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
 
-  /* Push header content below the mobile top navbar */
   .calendar-header {
-    padding: calc(56px + 2rem) 1.5rem 60px;
+    padding: 2rem 1.5rem 60px;
   }
 }
 
 @media (max-width: 768px) {
   .calendar-header {
-    padding: calc(56px + 1.75rem) 1.25rem 55px;
+    padding: 1.75rem 1.25rem 55px;
   }
 
   .calendar-content-wrapper {
@@ -328,7 +329,7 @@
 
 @media (max-width: 576px) {
   .calendar-header {
-    padding: calc(56px + 1.5rem) 1rem 50px;
+    padding: 1.5rem 1rem 50px;
   }
 
   .calendar-header-content {

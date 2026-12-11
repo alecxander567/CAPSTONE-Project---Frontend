@@ -28,7 +28,8 @@
 
 @media (max-width: 991px) {
   .att-main {
-    padding-top: 50px; /* matches topbar height */
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
 }
 
@@ -405,7 +406,7 @@
 /* ── Responsive ──────────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .att-header {
-    padding: 0.75rem 1.5rem 3rem;
+    padding: 1.75rem 1.5rem 3rem;
   }
 
   .att-content {
@@ -428,7 +429,7 @@
 
 @media (max-width: 576px) {
   .att-header {
-    padding: 0.75rem 1rem 3rem;
+    padding: 1.5rem 1rem 3rem;
   }
 
   .att-header-content {

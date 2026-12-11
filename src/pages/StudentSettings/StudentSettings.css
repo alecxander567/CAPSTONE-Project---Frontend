@@ -95,7 +95,7 @@
 
 /* ─── Content ─── */
 .ss-content-wrapper {
-  max-width: 1600px;
+  max-width: var(--page-max-width);
   margin: -40px auto 0;
   width: 100%;
   padding: 2rem 2rem 4rem;
@@ -436,10 +436,12 @@
 }
 
 /* ─── Responsive ─── */
-@media (max-width: 992px) {
+@media (max-width: 991px) {
   .ss-wrapper {
     margin-left: 0;
     width: 100%;
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
 }
 
@@ -477,17 +479,7 @@
   }
 }
 
-@media (max-width: 991px) {
-  /* Match the exact mobile-topbar height: 32px logo + 0.6rem*2 padding ≈ 52px */
-  .ss-wrapper {
-    padding-top: 52px;
-  }
-}
-
 @media (max-width: 576px) {
-  .ss-wrapper {
-    padding-top: 52px;
-  }
   .ss-header {
     padding: 1.5rem 1.5rem 40px;
   }

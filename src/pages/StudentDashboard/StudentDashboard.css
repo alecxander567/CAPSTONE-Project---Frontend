@@ -21,7 +21,8 @@
   .sd-main {
     margin-left: 0;
     width: 100%;
-    padding-top: 0;
+    padding-top: var(--mobile-topbar-height);
+    padding-bottom: var(--mobile-footer-height);
   }
 }
 
@@ -119,12 +120,12 @@
 
 @media (max-width: 991px) {
   .sd-header {
-    padding-top: calc(56px + 2rem);
+    padding-top: 2rem;
   }
 }
 @media (max-width: 768px) {
   .sd-header {
-    padding: calc(56px + 2rem) 1.5rem 50px;
+    padding: 1.75rem 1.5rem 50px;
   }
   .sd-header-inner h1 {
     font-size: 1.5rem;
@@ -139,7 +140,7 @@
 /* ── Layout ── */
 .sd-content {
   padding: 0 2rem 5rem;
-  max-width: 1600px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;

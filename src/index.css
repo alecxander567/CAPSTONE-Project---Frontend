@@ -1,0 +1,34 @@
+/* ── Global layout tokens ─────────────────────────────────────────────────────
+   Shared by every page so sidebars, headers and content line up consistently.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --sidebar-width: 260px;
+  --mobile-topbar-height: 56px;
+  --mobile-footer-height: 70px;
+  --page-max-width: 1400px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* Guards against fixed-width children forcing a horizontal scrollbar. */
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+img {
+  max-width: 100%;
+}
