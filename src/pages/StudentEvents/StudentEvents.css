@@ -96,6 +96,33 @@
   margin: 0 auto;
 }
 
+.dashboard-header-content h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-header-content p {
+  margin: 0;
+  opacity: 0.95;
+  font-size: 1rem;
+}
+
+@media (max-width: 991px) {
+  .dashboard-header-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard-header-content h1 {
+    font-size: 1.5rem;
+  }
+}
+
 .dashboard-header-icon {
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(5px);
